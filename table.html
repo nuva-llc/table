@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>LLM Landscape 2026</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    :root {
+    --font-display: 'Outfit', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+    --white: #faf8f5;
+    --black: #08080a;
+    --accent: #00ff9d;
+    --accent-dim: rgba(0, 255, 157, 0.12);
+    --accent-glow: rgba(0, 255, 157, 0.08);
+    --accent-hover: #00e68e;
+    --bg-body: #05070a;
+    --bg-surface: #0c0f14;
+    --bg-elevated: #12171d;
+    --bg-row-hover: #161c24;
+    --border: #1e262f;
+    --border-subtle: #161c24;
+    --text-primary: #f0f4f8;
+    --text-secondary: #94a3b8;
+    --text-tertiary: #64748b;
+    --badge-frontier-bg: rgba(0, 255, 157, 0.10);
+    --badge-frontier-text: #00ff9d;
+    --badge-frontier-border: rgba(0, 255, 157, 0.20);
+    --badge-lightweight-bg: rgba(110, 191, 164, 0.10);
+    --badge-lightweight-text: #6ebfa4;
+    --badge-lightweight-border: rgba(110, 191, 164, 0.20);
+    --badge-reasoning-bg: rgba(129, 140, 248, 0.10);
+    --badge-reasoning-text: #818cf8;
+    --badge-reasoning-border: rgba(129, 140, 248, 0.20);
+    --badge-opensource-bg: rgba(56, 189, 248, 0.10);
+    --badge-opensource-text: #38bdf8;
+    --badge-opensource-border: rgba(56, 189, 248, 0.20);
+    --badge-enterprise-bg: rgba(244, 114, 182, 0.10);
+    --badge-enterprise-text: #f472b6;
+    --badge-enterprise-border: rgba(244, 114, 182, 0.20);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+*::selection {
+    background: var(--accent);
+    color: var(--black);
+}
+
+body {
+    font-family: var(--font-display);
+    background: var(--bg-body);
+    color: var(--text-primary);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+}
+
+body.loading {
+    overflow: hidden;
+}
+
+body.resizing,
+body.resizing * {
+    cursor: col-resize !important;
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    user-select: none !important;
+}
+
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-body);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--accent-dim);
+}
+
+.grain-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 200px;
+}
+
+@keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.table-widget {
+    background: var(--bg-surface);
+    width: 100%;
+    max-width: 64rem;
+    height: fit-content;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    box-shadow: 0 0 0 1px var(--border-subtle), 0 24px 80px -12px rgba(0, 0, 0, 0.7), 0 0 120px -40px var(--accent-glow);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: fadeSlideIn 0.6s ease-out;
+}
+
+.page-header {
+    padding: 1.5rem 1.75rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-elevated);
+}
+
+.header-label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+    margin-bottom: 0.35rem;
+    opacity: 0.9;
+}
+
+.page-header h1 {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.15rem;
+    color: var(--white);
+}
+
+.subtitle {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    font-weight: 400;
+}
+
+.export-btn {
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 0.6rem 1.25rem;
+    border-radius: 8px;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 0.875rem;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.export-btn:hover {
+    background: var(--accent);
+    color: var(--black);
+    box-shadow: 0 0 24px -4px var(--accent-dim);
+}
+
+.export-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+}
+
+.export-btn svg {
+    width: 14px;
+    height: 14px;
+}
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+    padding: 0 0.5rem;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--bg-surface);
+}
+
+thead {
+    background: var(--bg-surface);
+    position: relative;
+    z-index: 10;
+}
+
+th {
+    text-align: left;
+    padding: 1.1rem 2.2rem 1.1rem 1.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-tertiary);
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    white-space: nowrap;
+    background: var(--bg-surface);
+    background-clip: padding-box;
+    will-change: width;
+    position: relative;
+    transition: color 0.2s ease, border-color 0.2s ease;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    user-select: none;
+}
+
+th:focus-visible {
+    outline: 2px inset var(--accent);
+}
+
+th:hover {
+    color: var(--accent);
+    border-bottom-color: var(--accent-dim);
+}
+
+th.sortable {
+    position: relative;
+    padding-right: 2.5rem;
+}
+
+th.sortable::before {
+    content: '▲';
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-20%); 
+    font-size: 0.7rem;
+    color: var(--accent);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    pointer-events: none;
+}
+
+th.sortable::after {
+    content: '▼';
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-80%); 
+    font-size: 0.7rem;
+    color: var(--accent);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    pointer-events: none;
+}
+
+th.sortable:hover:not(.asc):not(.desc)::before {
+    opacity: 0.4;
+    color: var(--text-secondary);
+    transform: translateY(-50%);
+}
+
+th.sortable.asc::before {
+    opacity: 1;
+    transform: translateY(-50%);
+}
+
+th.sortable.desc::after {
+    opacity: 1;
+    transform: translateY(-50%);
+}
+
+td {
+    padding: 1.1rem 1.25rem;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 1rem;
+    vertical-align: middle;
+    color: var(--text-primary);
+    transition: all 0.15s ease;
+}
+
+td strong {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+tr:last-child td {
+    border-bottom: none;
+}
+
+tr:hover td {
+    background: var(--bg-row-hover);
+}
+
+tr:hover td:first-child {
+    box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.checkbox-col {
+    width: 64px;
+    padding: 0;
+    text-align: center;
+    vertical-align: middle;
+}
+
+input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid var(--border);
+    border-radius: 4px;
+    background: transparent;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.2s ease;
+    display: block;
+    margin: 0 auto;
+}
+
+input[type="checkbox"]:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+input[type="checkbox"]:hover {
+    border-color: var(--accent);
+}
+
+input[type="checkbox"]:checked {
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+input[type="checkbox"]:checked::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 6px;
+    width: 4px;
+    height: 10px;
+    border: solid var(--black);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+.tag-gray {
+    font-family: inherit;
+    background: transparent;
+    color: var(--text-secondary);
+    padding: 0;
+    border-radius: 0;
+    font-weight: 400;
+    font-size: inherit;
+    letter-spacing: normal;
+}
+
+.badge {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    display: inline-block;
+    border: 1px solid transparent;
+}
+
+.badge-blue { background: var(--badge-frontier-bg); color: var(--badge-frontier-text); border-color: var(--badge-frontier-border); }
+.badge-teal { background: var(--badge-lightweight-bg); color: var(--badge-lightweight-text); border-color: var(--badge-lightweight-border); }
+.badge-purple { background: var(--badge-reasoning-bg); color: var(--badge-reasoning-text); border-color: var(--badge-reasoning-border); }
+.badge-orange { background: var(--badge-opensource-bg); color: var(--badge-opensource-text); border-color: var(--badge-opensource-border); }
+.badge-pink { background: var(--badge-enterprise-bg); color: var(--badge-enterprise-text); border-color: var(--badge-enterprise-border); }
+
+.table-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.25rem 1.75rem;
+    border-top: 1px solid var(--border);
+    background: var(--bg-elevated);
+}
+
+.total-count {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    color: var(--text-tertiary);
+    letter-spacing: 0.02em;
+}
+
+.total-count span {
+    color: var(--accent);
+    font-weight: 500;
+}
+
+.pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    color: var(--text-tertiary);
+}
+
+.pagination-controls label {
+    letter-spacing: 0.04em;
+}
+
+.page-select {
+    padding: 8px 32px 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg-surface);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2300ff9d' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+}
+
+.page-select:hover {
+    border-color: var(--accent);
+    background-color: var(--bg-elevated);
+    box-shadow: 0 0 15px var(--accent-glow);
+}
+
+.page-select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-dim);
+}
+
+.page-select option {
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    padding: 10px;
+}
+
+.page-nav {
+    display: flex;
+    gap: 6px;
+}
+
+.page-nav button {
+    min-width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-secondary);
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 0.875rem;
+    transition: all 0.2s ease;
+}
+
+.page-nav button:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-dim);
+}
+
+.page-nav button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.page-nav button.active {
+    background: var(--accent);
+    color: var(--black);
+    border-color: var(--accent);
+    font-weight: 500;
+}
+
+.page-nav button:disabled {
+    opacity: 0.25;
+    cursor: not-allowed;
+}
+  </style>
+</head>
+<body class="loading">
+
+  <div class="grain-overlay"></div>
+
+  <article class="table-widget">
+    <div class="page-header">
+       <div class="titles">
+            <div class="header-label">2026 Index</div>
+            <h1>LLM Landscape</h1>
+            <p class="subtitle">Tracking the frontier of large language models.</p>
+        </div>
+        <div class="tab-actions">
+            <button class="export-btn" id="btn-export">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M8 2v8M4 7l4 4 4-4M2 13h12"/>
+                </svg>
+                Export CSV
+            </button>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table id="my-table">
+        <thead>
+            <tr>
+            <th class="checkbox-col"><input type="checkbox" id="master-checkbox"></th>
+            <th class="resizable sortable" data-col="model">Model</th>
+            <th class="resizable sortable" data-col="provider">Provider</th>
+            <th class="resizable sortable" data-col="category">Category</th>
+            <th class="resizable sortable" data-col="context">Context</th>
+            <th class="resizable sortable" data-col="release">Released</th>
+            </tr>
+        </thead>
+        <tbody id="table-rows">
+        </tbody>
+        </table>
+    </div>
+
+    <div class="table-footer">
+        <div class="total-count"><span id="total-rows-count">0</span> models</div>
+        <div class="pagination-controls">
+            <label for="lines-per-page">Rows</label>
+            <select class="page-select" id="lines-per-page">
+                <option value="5">5</option>
+                <option value="10" selected>10</option>
+                <option value="25">25</option>
+            </select>
+            <div class="page-nav" id="pagination-wrapper">
+            </div>
+        </div>
+    </div>
+
+  </article>
+  <script src="script.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+    // ── Category → badge class mapping ──
+    const categoryBadge = {
+        "Frontier":    "badge-blue",
+        "Lightweight": "badge-teal",
+        "Reasoning":   "badge-purple",
+        "Open Source":  "badge-orange",
+        "Enterprise":  "badge-pink",
+    };
+
+    const tbody = document.getElementById('table-rows');
+    const masterCheckbox = document.getElementById('master-checkbox');
+    const rowsPerPageSelect = document.getElementById('lines-per-page');
+    const paginationWrapper = document.getElementById('pagination-wrapper');
+    const totalCountLabel = document.getElementById('total-rows-count');
+
+    let tableData = [];
+    let currentPage = 1;
+    let rowsPerPage = parseInt(rowsPerPageSelect.value) || 10;
+    let currentSortColumn = null;
+    let currentSortDirection = 'asc';
+    let isResizing = false;
+
+    // ── Fetch Data ──
+    async function fetchData() {
+        try {
+            const response = await fetch('llm-data.json');
+            tableData = await response.json();
+            renderTable();
+            
+            // ── Remove loading state after animation ──
+            setTimeout(() => {
+                document.body.classList.remove('loading');
+            }, 600);
+        } catch (error) {
+            console.error('Error fetching data:', error);
+        }
+    }
+
+    function buildRows(data) {
+        tbody.innerHTML = '';
+        data.forEach(item => {
+            const badgeClass = categoryBadge[item.category] || 'badge-blue';
+            const tr = document.createElement('tr');
+            tr.dataset.category = item.category;
+            tr.innerHTML = `
+                <td class="checkbox-col"><input type="checkbox" class="row-checkbox" aria-label="Select ${item.model}"></td>
+                <td><strong>${item.model}</strong></td>
+                <td><span class="tag-gray">${item.provider}</span></td>
+                <td><span class="badge ${badgeClass}">${item.category.toUpperCase()}</span></td>
+                <td>${item.context}</td>
+                <td>${item.release}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function renderTable() {
+        buildRows(tableData);
+        renderTablePage();
+    }
+
+    // ── Checkboxes ──
+    if (masterCheckbox) {
+        masterCheckbox.setAttribute('aria-label', 'Select all models');
+        masterCheckbox.addEventListener('change', (e) => {
+            const isChecked = e.target.checked;
+            getRowCheckboxes().forEach(cb => { 
+                cb.checked = isChecked;
+            });
+        });
+    }
+
+    function getRowCheckboxes() {
+        return document.querySelectorAll('.row-checkbox');
+    }
+
+    tbody.addEventListener('change', (e) => {
+        if (e.target.classList.contains('row-checkbox')) {
+            const boxes = getRowCheckboxes();
+            const allChecked = Array.from(boxes).every(c => c.checked);
+            const someChecked = Array.from(boxes).some(c => c.checked);
+            masterCheckbox.checked = allChecked;
+            masterCheckbox.indeterminate = someChecked && !allChecked;
+        }
+    });
+
+    // ── Sorting ──
+    function sortTableByColumn(columnIndex) {
+        if (isResizing) return;
+
+        const rows = Array.from(tbody.querySelectorAll('tr'));
+        const direction = (currentSortColumn === columnIndex && currentSortDirection === 'asc') ? 'desc' : 'asc';
+
+        // Update Sorting UI Icons and ARIA
+        document.querySelectorAll('th.sortable').forEach(th => {
+            th.classList.remove('asc', 'desc');
+            th.removeAttribute('aria-sort');
+        });
+        const headerCell = document.querySelector(`th:nth-child(${columnIndex + 1})`);
+        if (headerCell) {
+            headerCell.classList.add(direction);
+            headerCell.setAttribute('aria-sort', direction === 'asc' ? 'ascending' : 'descending');
+        }
+
+        rows.sort((rowA, rowB) => {
+            const cellA = rowA.children[columnIndex].textContent.trim();
+            const cellB = rowB.children[columnIndex].textContent.trim();
+
+            // 1. Check for Dates
+            const dateA = Date.parse(cellA);
+            const dateB = Date.parse(cellB);
+            
+            // If both are valid dates AND are not just plain numbers (e.g., to prevent parsing "100" as a weird date)
+            if (!isNaN(dateA) && !isNaN(dateB) && isNaN(cellA) && isNaN(cellB)) {
+                return direction === 'asc' ? dateA - dateB : dateB - dateA;
+            }
+
+            // 2. Check for Numbers (with suffixes like T, B, M, K)
+            const cleanNumber = (str) => {
+                let cleaned = str.replace(/[^0-9.-]+/g, "");
+                let val = parseFloat(cleaned);
+                if (str.includes('T')) val *= 1e12;
+                if (str.includes('B')) val *= 1e9;
+                if (str.includes('M')) val *= 1e6;
+                if (str.includes('K')) val *= 1e3;
+                return val;
+            };
+
+            const numA = cleanNumber(cellA);
+            const numB = cleanNumber(cellB);
+
+            // Ensure the original string actually contained numbers so we don't mis-sort empty strings
+            if (!isNaN(numA) && !isNaN(numB) && cellA.match(/\d/) && cellB.match(/\d/)) {
+                return direction === 'asc' ? numA - numB : numB - numA;
+            }
+
+            // 3. Fallback to Text Sorting
+            return direction === 'asc'
+                ? cellA.localeCompare(cellB)
+                : cellB.localeCompare(cellA);
+        });
+
+        rows.forEach(row => tbody.appendChild(row));
+        currentSortColumn = columnIndex;
+        currentSortDirection = direction;
+        renderTablePage();
+    }
+
+    document.querySelectorAll('th.sortable').forEach((th) => {
+        th.addEventListener('click', function () {
+            sortTableByColumn(this.cellIndex);
+        });
+    });
+
+    // ── Pagination ──
+    function renderTablePage() {
+        const tableRows = Array.from(tbody.querySelectorAll('tr'));
+        const totalRows = tableRows.length;
+        const totalPages = Math.ceil(totalRows / rowsPerPage);
+
+        if (currentPage > totalPages) currentPage = totalPages || 1;
+        if (currentPage < 1) currentPage = 1;
+
+        const startIndex = (currentPage - 1) * rowsPerPage;
+        const endIndex = startIndex + rowsPerPage;
+
+        tableRows.forEach((row, index) => {
+            row.style.display = (index >= startIndex && index < endIndex) ? '' : 'none';
+        });
+
+        if (totalCountLabel) totalCountLabel.innerText = totalRows;
+        renderPaginationControls(totalPages);
+    }
+
+    function renderPaginationControls(totalPages) {
+        paginationWrapper.innerHTML = '';
+        const prevBtn = document.createElement('button');
+        prevBtn.innerText = '<';
+        prevBtn.setAttribute('aria-label', 'Previous page');
+        prevBtn.disabled = currentPage === 1;
+        prevBtn.onclick = () => { currentPage--; renderTablePage(); };
+        paginationWrapper.appendChild(prevBtn);
+
+        for (let i = 1; i <= totalPages; i++) {
+            const pageBtn = document.createElement('button');
+            pageBtn.innerText = i;
+            pageBtn.setAttribute('aria-label', `Page ${i}`);
+            if (i === currentPage) {
+                pageBtn.classList.add('active');
+                pageBtn.setAttribute('aria-current', 'page');
+            }
+            pageBtn.onclick = () => { currentPage = i; renderTablePage(); };
+            paginationWrapper.appendChild(pageBtn);
+        }
+
+        const nextBtn = document.createElement('button');
+        nextBtn.innerText = '>';
+        nextBtn.setAttribute('aria-label', 'Next page');
+        nextBtn.disabled = currentPage === totalPages;
+        nextBtn.onclick = () => { currentPage++; renderTablePage(); };
+        paginationWrapper.appendChild(nextBtn);
+    }
+
+    rowsPerPageSelect.addEventListener('change', (e) => {
+        rowsPerPage = parseInt(e.target.value);
+        currentPage = 1;
+        renderTablePage();
+    });
+
+    // ── CSV Export ──
+    const exportButton = document.getElementById("btn-export");
+    function textify(cell) { return cell.innerText.replace(/\s+/g, ' ').trim(); }
+    function csvEscape(value) {
+        const v = String(value).replace(/"/g, '""');
+        return `"${v}"`;
+    }
+
+    function exportTableToCSV(tableSelector, { filename = 'llm-landscape.csv' } = {}) {
+        const tbl = document.querySelector(tableSelector);
+        if (!tbl) return;
+        const headerRow = tbl.tHead.rows[0];
+        const headerCells = Array.from(headerRow.cells).slice(1);
+        const header = headerCells.map(c => csvEscape(textify(c))).join(',');
+        const allRows = Array.from(tbody.querySelectorAll('tr'));
+        const selectedRows = allRows.filter(tr => tr.querySelector('.row-checkbox').checked);
+        const rowsToExport = selectedRows.length > 0 ? selectedRows : allRows;
+        const rows = rowsToExport.map(tr => {
+            const cells = Array.from(tr.cells).slice(1).map(td => csvEscape(textify(td)));
+            return cells.join(',');
+        });
+        const csv = '\uFEFF' + [header, ...rows].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+    }
+
+    if (exportButton) {
+        exportButton.addEventListener("click", () => exportTableToCSV("#my-table"));
+    }
+
+    // ── Column Resizing ──
+    const resizableCols = document.querySelectorAll('th.resizable');
+    resizableCols.forEach((th) => {
+        const resizer = document.createElement('div');
+        Object.assign(resizer.style, {
+            width: '4px', height: '100%', position: 'absolute', top: '0', right: '0', cursor: 'col-resize'
+        });
+        th.style.position = 'relative';
+        th.appendChild(resizer);
+        resizer.addEventListener('mousedown', (e) => {
+            isResizing = true;
+            document.body.classList.add('resizing');
+            const startX = e.pageX;
+            const startWidth = th.offsetWidth;
+            const onMouseMove = (e) => th.style.width = (startWidth + (e.pageX - startX)) + 'px';
+            const onMouseUp = () => {
+                document.body.classList.remove('resizing');
+                document.removeEventListener('mousemove', onMouseMove);
+                document.removeEventListener('mouseup', onMouseUp);
+                setTimeout(() => isResizing = false, 100);
+            };
+            document.addEventListener('mousemove', onMouseMove);
+            document.addEventListener('mouseup', onMouseUp);
+        });
+    });
+
+    fetchData();
+});
+  </script>
+</body>
+</html>
